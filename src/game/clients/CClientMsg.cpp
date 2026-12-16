@@ -734,7 +734,7 @@ void CClient::addBarkParse( lpctstr pszText, const CObjBaseTemplate * pSrc, HUE_
             "SMSG_DEF_COLOR",
             "EMOTE_DEF_COLOR",
             "SAY_DEF_COLOR",
-            "CMSG_DEF_COLOR",
+            "CMSG_DEF_COLOR", // Unused, see TALKMODE_ITEM.
             "IMSG_DEF_COLOR",
         };
     static constexpr lpctstr s_ptcTalkmodesDefsFont[kiManagedTalkmodes] =
@@ -774,7 +774,7 @@ void CClient::addBarkParse( lpctstr pszText, const CObjBaseTemplate * pSrc, HUE_
 			break;
 		case TALKMODE_ITEM:
 			if ( pSrc && pSrc->IsChar() )
-                iTalkmodeHue = iTalkmodeUnicode = 3;
+                iTalkmodeFont = iTalkmodeUnicode = 3; // No CMSG_DEF_COLOR: the hue is chosen by the caller.
 			else
                 iTalkmodeHue = iTalkmodeFont = iTalkmodeUnicode = 4;
 		break;

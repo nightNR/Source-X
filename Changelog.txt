@@ -4363,3 +4363,6 @@ When setting a property like MORE to the a spell or skill defname, trying to rea
 - Fixed: a value made only of operators ("-", "+", "()") was taken for a number and stored as 0 (e.g. LOCAL.X=-).
 - Changed: a random range of two elements whose first one is a resource name ({c_rat 1}) gives that resource, as a weighted list of one element, instead of a random number between its id and the second value.
 - Changed: the WHILE condition is evaluated as the IF/ELIF ones (split on && and ||, string comparisons), not as a single math expression read from right to left. Conditions with parentheses give the same result as before.
+
+16-12-2026, nightNR
+- Fixed: MESSAGE/MSG on a character was black (hue 0) when SRC is not a character (e.g. in a @Timer), and CMSG_DEF_FONT was ignored: since 19-05-2025 the undefined CMSG_DEF_COLOR was read in its place.
