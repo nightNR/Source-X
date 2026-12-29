@@ -316,6 +316,18 @@ void CChar::OnHarmedBy( CChar * pCharSrc )
 	Fight_Attack(pCharSrc);
 }
 
+void CChar::OnHostileAct( CChar * pCharTarg, HostileAct iAct, SPELL_TYPE spell )
+{
+    ADDTOCALLSTACK("CChar::OnHostileAct");
+    if (!m_pPlayer || !pCharTarg || (pCharTarg == this) || !IsTrigUsed(TRIGGER_HOSTILEACT))
+        return;
+
+    CScriptTriggerArgsPtr pScriptArgs = CScriptParserBufs::GetCScriptTriggerArgsPtr();
+    pScriptArgs->m_iN1 = (int)iAct;
+    pScriptArgs->m_iN2 = (int)spell;
+    OnTrigger(CTRIG_HostileAct, pScriptArgs, pCharTarg);
+}
+
 // We have been attacked in some way by this CChar.
 // Might not actually be doing any real damage. (yet)
 //

@@ -914,6 +914,12 @@ bool CClient::Event_Walk( byte rawdir, byte sequence ) // Player moves
 			return false;
 		}
 
+		if (!m_pChar->CanEnterHouse(pt, false))
+		{
+			new PacketMovementRej(this, sequence);
+			return false;
+		}
+
 		// To get milliseconds precision we must get the system clock manually at each walk request (the server clock advances only at every tick).
 		const int64 iCurTime = CWorldGameTime::GetCurrentTime().GetTimeRaw();
 
@@ -1163,6 +1169,8 @@ void CClient::Event_Attack( CUID uid )
     bool fFail = pChar->Can(CAN_C_NONSELECTABLE);
     if (!fFail)
         fFail = !m_pChar->Fight_Attack(pChar);
+    if (!fFail)
+        m_pChar->OnHostileAct(pChar, CChar::HostileAct::Attack);
 
     // Rotate player.
     if (!fFail && m_pChar->CanSeeLOS(pChar) && !IsSetOF(OF_NoDClickTurn))

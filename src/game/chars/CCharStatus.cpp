@@ -1071,7 +1071,6 @@ bool CChar::CanSeeInContainer( const CItemContainer *pContItem ) const
 	return true;
 }
 
-// Only the houses with REGION_FLAG_HIDEHOUSEINSIDE, on the house itself or on the area it stands in.
 bool CHidingHouse::CanContain( const CPointMap& pt ) const
 {
     if (!_pRegion || !_pRegion->IsInside2d(pt))
@@ -1079,7 +1078,13 @@ bool CHidingHouse::CanContain( const CPointMap& pt ) const
     return _pMulti || (_pRegion->GetMapHouseAt(pt) == _uiMapHouse);
 }
 
-CHidingHouse CChar::GetHidingHouseAround( const CPointMap& pt )
+// An area with REGION_FLAG_HOUSE can be a house of the map only if it isn't bigger than this: that flag had another meaning
+//  in the past, so the scripts can have it on towns and dungeons too.
+static constexpr int kiMaxHouseAreaSide = 128;
+
+// Only the houses with REGION_FLAG_HIDEHOUSEINSIDE, on the house itself or on the area it stands in.
+//  fAnyHouse = also the other multis and the areas with REGION_FLAG_HOUSE.
+CHidingHouse CChar::GetHidingHouseAround( const CPointMap& pt, bool fAnyHouse )
 {
     ADDTOCALLSTACK("CChar::GetHidingHouseAround");
     CHidingHouse house;
@@ -1087,7 +1092,9 @@ CHidingHouse CChar::GetHidingHouseAround( const CPointMap& pt )
     if (!pRegion)
     {
         const CRegion* pArea = pt.GetRegion(REGION_TYPE_AREA);
-        if (pArea && pArea->IsFlag(REGION_FLAG_HIDEHOUSEINSIDE))
+        if (pArea && (pArea->IsFlag(REGION_FLAG_HIDEHOUSEINSIDE) ||
+            (fAnyHouse && pArea->IsFlag(REGION_FLAG_HOUSE) &&
+            (pArea->m_rectUnion.GetWidth() <= kiMaxHouseAreaSide) && (pArea->m_rectUnion.GetHeight() <= kiMaxHouseAreaSide))))
         {
             house._uiMapHouse = pArea->GetMapHouseAt(pt);
             if (house._uiMapHouse)
@@ -1101,7 +1108,7 @@ CHidingHouse CChar::GetHidingHouseAround( const CPointMap& pt )
         return house;
 
     const CPointMap& ptHouse = pMultiItem->GetTopPoint();
-    if (!pRegion->IsFlag(REGION_FLAG_HIDEHOUSEINSIDE))
+    if (!fAnyHouse && !pRegion->IsFlag(REGION_FLAG_HIDEHOUSEINSIDE))
     {
         // The house doesn't get the flags of the area around it.
         const CRegion* pArea = ptHouse.GetRegion(REGION_TYPE_AREA);
@@ -1159,6 +1166,22 @@ bool CChar::IsHiddenInHouse( const CObjBaseTemplate *pObjTop, const CHidingHouse
             return false;
     }
     return true;
+}
+
+bool CChar::CanEnterHouse( const CPointMap& ptNew, bool fTeleport )
+{
+    ADDTOCALLSTACK("CChar::CanEnterHouse");
+    if (!m_pPlayer || IsPriv(PRIV_GM) || !IsTrigUsed(TRIGGER_HOUSEENTER))
+        return true;
+
+    const CHidingHouse house = GetHidingHouseAround(ptNew, true);
+    if (!house.IsValid() || (house == GetHidingHouseAround(GetTopPoint(), true)))
+        return true;
+
+    CRegion* pRegion = ptNew.GetRegion(house._pMulti ? REGION_TYPE_HOUSE : REGION_TYPE_AREA);
+    CScriptTriggerArgsPtr pScriptArgs = CScriptParserBufs::GetCScriptTriggerArgsPtr();
+    pScriptArgs->Init((int64)fTeleport, (int64)(house._pMulti != nullptr), 0, pRegion);
+    return OnTrigger(CTRIG_HouseEnter, pScriptArgs, this) != TRIGRET_RET_TRUE;
 }
 
 // TODO: restore some const safety... remove const_cast and make this function non-const

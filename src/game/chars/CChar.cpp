@@ -90,10 +90,12 @@ lpctstr const CChar::sm_szTrigName[CTRIG_QTY+1] =	// static
 	"@HitParry",			// I succesfully parried an hit.
     "@HitReactive",           // Reactive damage trigger
 	"@HitTry",				// I am trying to hit someone. starting swing.
+    "@HostileAct",          // I (player) chose to attack someone (SRC), not by fighting back automatically.
     "@HouseDesignBegin",    // Starting to customize.
     "@HouseDesignCommit",	// I committed a new house design.
     "@HouseDesignCommitItem",// I committed an item to the house design.
 	"@HouseDesignExit",		// I exited house design mode.
+    "@HouseEnter",          // I (player) am going inside a house.
 
 	// ITRIG_QTY
 	"@itemAfterClick",

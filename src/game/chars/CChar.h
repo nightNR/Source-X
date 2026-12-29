@@ -450,7 +450,15 @@ public:		void  StatFlag_Mod(uint64 uiStatFlag, bool fMod) noexcept;
     bool IsHiddenInHouse( const CObjBaseTemplate * pObjTop, const CHidingHouse& house, const CHidingHouse& houseViewer ) const;
 
     // The house, among the ones which hide their inside, this point is inside of.
-    static CHidingHouse GetHidingHouseAround( const CPointMap& pt );
+    //  fAnyHouse = also the other multis and the areas with REGION_FLAG_HOUSE.
+    static CHidingHouse GetHidingHouseAround( const CPointMap& pt, bool fAnyHouse = false );
+
+    /**
+    * @brief    Fires @HouseEnter if this player goes from outside a house to the inside of it (or into another house).
+    * @param    fTeleport   Moved there by a spell, a gate, a teleporter or the GO command, not by a step.
+    * @return   false if the trigger returned 1: the player can't go there.
+    */
+    bool CanEnterHouse( const CPointMap& ptNew, bool fTeleport );
 	bool CanSeeLOS_New_Failed( CPointMap * pptBlock, const CPointMap &ptNow ) const;
     bool CanSeeLOS_New( const CPointMap & pd, CPointMap * pBlock = nullptr, int iMaxDist = UO_MAP_VIEW_SIGHT, word wFlags = 0, bool fCombatCheck = false ) const;
     bool CanSeeLOS( const CPointMap & pd, CPointMap * pBlock = nullptr, int iMaxDist = UO_MAP_VIEW_SIGHT, word wFlags = 0, bool fCombatCheck = false ) const;
@@ -1438,6 +1446,17 @@ public:
 	void OnTakeDamageInflictArea(int iDmg, CChar* pSrc, DAMAGE_TYPE uType, int iDmgPhysical = 0, int iDmgFire = 0, int iDmgCold = 0, int iDmgPoison = 0, int iDmgEnergy = 0, HUE_TYPE effectHue = HUE_DEFAULT, SOUND_TYPE effectSound = SOUND_NONE);
 	void OnHarmedBy( CChar * pCharSrc );
 	bool OnAttackedBy( CChar * pCharSrc, bool fPetsCommand = false, bool fShouldReveal = true );
+
+    enum class HostileAct : int // ARGN1 of @HostileAct
+    {
+        Attack = 1,     // Attack request by the client.
+        Spell = 2,      // Harmful spell.
+        Command = 3,    // Pet told to attack, or creature provoked.
+        Explosion = 4   // Explosion potion.
+    };
+    // Fires @HostileAct, if this is a player. Only for what the player chose to do: not for the automatic defence, the
+    //  reflected spells, the damage over time...
+    void OnHostileAct( CChar * pCharTarg, HostileAct iAct, SPELL_TYPE spell = SPELL_NONE );
 
 protected:
 	virtual void _GoAwake() override final;

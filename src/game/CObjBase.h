@@ -1108,10 +1108,12 @@ enum CTRIG_TYPE : short
 	CTRIG_HitParry,			// I succesfully parried an hit.
     CTRIG_HitReactive,            // Reactive damage trigger
 	CTRIG_HitTry,           // I am trying to hit someone. starting swing.
+    CTRIG_HostileAct,       // I (player) chose to attack someone (SRC), not by fighting back automatically.
     CTRIG_HouseDesignBegin, // Starting to customize.
     CTRIG_HouseDesignCommit, // I committed a new house design
     CTRIG_HouseDesignCommitItem,// I committed an Item to the house design.
 	CTRIG_HouseDesignExit,  // I exited house design mode
+    CTRIG_HouseEnter,       // I (player) am going inside a house.
 
     // ITRIG_QTY
 	CTRIG_itemAfterClick,       // I'm going to click one item.

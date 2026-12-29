@@ -2156,6 +2156,7 @@ int CChar::Skill_Provocation(SKTRIG_TYPE stage)
 			// He realizes that you are the real bad guy as well.
 			if ( !pCharTarg->OnAttackedBy(this, true) )
 				return -SKTRIG_ABORT;
+			OnHostileAct(pCharTarg, HostileAct::Command);
 
 			pCharProv->Memory_AddObjTypes(this, MEMORY_AGGREIVED|MEMORY_IRRITATEDBY);
 

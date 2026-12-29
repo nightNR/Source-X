@@ -446,7 +446,10 @@ bool CChar::NPC_OnHearPetCmdTarg( int iCmd, CChar *pSrc, CObjBase *pObj, const C
 				break;
             fSuccess = pCharTarg->OnAttackedBy(pSrc, true);	// we know who told them to do this.
             if ( fSuccess )
+            {
+                pSrc->OnHostileAct(pCharTarg, CChar::HostileAct::Command);
                 fSuccess = Fight_Attack(pCharTarg, true);
+            }
 			break;
 		}
 

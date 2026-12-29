@@ -175,6 +175,9 @@ bool CChar::Spell_Teleport( CPointMap ptNew, bool fTakePets, bool fCheckAntiMagi
         }
     }
 
+    if ( !IsPriv(PRIV_JAILED) && !CanEnterHouse(ptNew, true) )
+        return false;
+
     if ( fDisplayEffect && !IsStatFlag(STATF_INSUBSTANTIAL) && (iEffect == ITEMID_NOTHING) && (iSound == SOUND_NONE) )
 	{
 		if ( m_pPlayer )
@@ -2181,6 +2184,8 @@ void CChar::Spell_Area( CPointMap pntTarg, int iDist, int iSkillLevel, int64 iDu
                 if (pSpellDef->IsSpellType(SPELLFLAG_HARM) && !IsSetMagicFlags(MAGICF_CANHARMSELF))
                     continue;
             }
+            if (pSpellDef->IsSpellType(SPELLFLAG_HARM) && !pChar->IsStatFlag(STATF_DEAD))
+                OnHostileAct(pChar, HostileAct::Spell, spelltype);
             pChar->OnSpellEffect(spelltype, this, iSkillLevel, nullptr, iDuration);
         }
     }
@@ -2304,8 +2309,12 @@ void CChar::Spell_Field(CPointMap pntTarg, ITEMID_TYPE idEW, ITEMID_TYPE idNS, u
 				if ( pChar->GetPrivLevel() > GetPrivLevel() )	// skip higher priv characters
 					continue;
 
-				if (( pSpellDef->IsSpellType(SPELLFLAG_HARM) ) && ( !pChar->OnAttackedBy(this) ))	// they should know they where attacked.
-					continue;
+				if ( pSpellDef->IsSpellType(SPELLFLAG_HARM) )
+				{
+					if ( !pChar->OnAttackedBy(this) )	// they should know they where attacked.
+						continue;
+					OnHostileAct(pChar, HostileAct::Spell, m_atMagery.m_iSpell);
+				}
 
 				if ( !pSpellDef->IsSpellType(SPELLFLAG_NOUNPARALYZE) )
 				{
@@ -3064,6 +3073,10 @@ bool CChar::Spell_CastDone()
             pSummon->Delete(true);
 		return false;
     }
+
+	// The area and field spells do it for each char they hit.
+	if (pObj && pObj->IsChar() && pSpellDef->IsSpellType(SPELLFLAG_HARM) && !fIsSpellArea && !fIsSpellField && !fIsSpellSummon)
+		OnHostileAct(static_cast<CChar*>(pObj), HostileAct::Spell, spell);
 
 	if (pSpellDef->IsSpellType(SPELLFLAG_SCRIPTED))
 	{
